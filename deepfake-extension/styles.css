@@ -1,0 +1,91 @@
+/**
+ * styles.css
+ *
+ * Injected into every page alongside content.js.
+ * Defines styles for the floating overlay badges shown by the detector.
+ *
+ * Selector prefix: dfd- (Deepfake Detector) to minimise collision
+ * with host-page styles.
+ */
+
+/* ── Base overlay ─────────────────────────────────────────────────────────── */
+
+.dfd-overlay {
+  position: fixed;
+  right: 20px;
+  z-index: 2147483647; /* Maximum possible z-index */
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  min-width: 210px;
+  max-width: 300px;
+  box-shadow: 0 12px 30px rgba(8, 12, 24, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;      /* Don't block clicks on underlying page */
+  user-select: none;
+  letter-spacing: 0.01em;
+  opacity: 0;
+
+  /* Smooth fade-in on insertion */
+  animation: dfd-fadein 0.3s ease forwards;
+}
+
+/* ── Fake (red warning) ───────────────────────────────────────────────────── */
+
+.dfd-fake {
+  background: linear-gradient(135deg, rgba(147, 23, 23, 0.96), rgba(220, 38, 38, 0.92));
+  border: 1px solid rgba(254, 202, 202, 0.4);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.28);
+}
+
+/* ── Real (green badge) ───────────────────────────────────────────────────── */
+
+.dfd-real {
+  background: linear-gradient(135deg, rgba(6, 95, 70, 0.94), rgba(16, 185, 129, 0.9));
+  border: 1px solid rgba(167, 243, 208, 0.45);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.24);
+}
+
+/* ── Error / offline (amber) ─────────────────────────────────────────────── */
+
+.dfd-error {
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.95), rgba(217, 119, 6, 0.9));
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.24);
+}
+
+.dfd-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 3px;
+  letter-spacing: 0.01em;
+}
+
+/* ── Confidence sub-label ────────────────────────────────────────────────── */
+
+.dfd-confidence {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.92;
+  display: block;
+}
+
+/* ── Animation ───────────────────────────────────────────────────────────── */
+
+@keyframes dfd-fadein {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

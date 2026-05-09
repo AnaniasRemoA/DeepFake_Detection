@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deepfake Detector</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 320px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #151f3f 0%, #0b1020 45%, #090d1a 100%);
+      color: #e9eefc;
+      padding: 10px;
+    }
+
+    .shell {
+      border: 1px solid #2d3b62;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(13, 19, 36, 0.94);
+      box-shadow: 0 16px 34px rgba(2, 6, 23, 0.5);
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e2a50, #2a3670);
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid #3d4d82;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header .logo { font-size: 24px; }
+
+    header h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f5f8ff;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+    }
+
+    header p {
+      font-size: 11px;
+      color: #c4cee9;
+      margin-top: 2px;
+    }
+
+    .status-card {
+      margin: 14px 16px 0;
+      background: linear-gradient(180deg, #131d3a 0%, #101935 100%);
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid #33446f;
+    }
+
+    .status-card .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #99a8d3;
+      margin-bottom: 6px;
+    }
+
+    #status-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #d5def6;
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a8b7df;
+      margin: 14px 16px 6px;
+    }
+
+    .test-panel {
+      margin: 0 16px;
+      background: linear-gradient(180deg, #131d3a 0%, #101935 100%);
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid #33446f;
+    }
+
+    .test-panel p {
+      font-size: 12px;
+      color: #c5d0ef;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 9px 0;
+      border: none;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn:hover { filter: brightness(1.1); }
+    .btn:active { filter: brightness(0.92); transform: translateY(1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #5865f2, #7b8cff);
+      color: #fff;
+      margin-bottom: 8px;
+      box-shadow: 0 8px 18px rgba(88, 101, 242, 0.32);
+    }
+
+    .btn-secondary {
+      background: #2c3960;
+      color: #d7def4;
+    }
+
+    #result-box {
+      margin: 10px 16px 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      animation: popup-fadein 0.22s ease;
+    }
+
+    #result-box.fake {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(252, 165, 165, 0.45);
+      color: #fecaca;
+    }
+
+    #result-box.real {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(167, 243, 208, 0.5);
+      color: #a7f3d0;
+    }
+
+    #result-box.error {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(253, 230, 138, 0.45);
+      color: #fde68a;
+    }
+
+    footer {
+      margin: 14px 16px;
+      font-size: 10px;
+      color: #9baedb;
+      text-align: center;
+    }
+
+    @keyframes popup-fadein {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0);   }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="shell">
+
+  <header>
+    <span class="logo">🕵️</span>
+    <div>
+      <h1>Real-Time Deepfake Detector</h1>
+      <p>Analysing media on this page</p>
+    </div>
+  </header>
+
+  <p class="section-title">Detection Status</p>
+  <div class="status-card">
+    <div class="label">Current page</div>
+    <div id="status-text">Scanning for video elements…</div>
+  </div>
+
+  <p class="section-title">Manual Test</p>
+  <div class="test-panel">
+    <p>Trigger a one-shot prediction on the first visible video on the active tab, or test backend connectivity.</p>
+    <button class="btn btn-primary" id="btn-analyse">▶ Analyse First Video Now</button>
+    <button class="btn btn-secondary" id="btn-ping">⚡ Ping Backend</button>
+  </div>
+
+  <div id="result-box"></div>
+
+  <footer>Backend: http://localhost:8000 &nbsp;•&nbsp; MV3</footer>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
